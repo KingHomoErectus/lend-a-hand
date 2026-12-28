@@ -154,6 +154,21 @@ test('the stop key on Ann\'s PC ends it too', async () => {
   await ended();
 });
 
+test('the stop key works even while Shift or the Windows key is held down', async () => {
+  // The friend's borrowed keyboard may be what is holding it.
+  for (const held of [['shift'], ['super'], ['shift', 'super']]) {
+    await begin('view');
+    try {
+      for (const key of held) bo.x('keydown', key);
+      bo.press('ctrl+alt+q');
+      await until(`the end, with ${held.join(' and ')} held`, () => !bo.has('bar'), 2000);
+    } finally {
+      for (const key of held) bo.x('keyup', key);
+    }
+    await ended();
+  }
+});
+
 test('the Stop button on the bar ends it', async () => {
   await begin('view');
   await (await bo.page('bar')).locator('#stop').click();

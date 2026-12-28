@@ -15,10 +15,20 @@ function isGoodKey(accelerator) {
 
 const niceKey = (accelerator) => accelerator.replace('Control', 'Ctrl').replaceAll('+', ' + ');
 
+// The same key with every mix of other modifiers. Windows wants an exact match,
+// so without these, a Shift the friend is holding down would block the stop key.
+function withExtras(accelerator) {
+  const parts = accelerator.split('+'), key = parts.pop();
+  let all = [parts];
+  for (const extra of [...MODS, 'Super'].filter((m) => !parts.includes(m))) all = all.flatMap((m) => [m, [...m, extra]]);
+  return all.slice(1).map((m) => [...m, key].join('+'));
+}
+
 class KillKey {
   constructor(onPress) {
     this.onPress = onPress;
     this.armed = null;
+    this.extras = [];
   }
 
   // True if the key is ours and will work.
@@ -29,13 +39,23 @@ class KillKey {
     try {
       ok = globalShortcut.register(accelerator, this.onPress);
     } catch { /* not a key Windows knows */ }
-    if (ok) this.armed = accelerator;
-    return ok;
+    if (!ok) return false;
+    this.armed = accelerator;
+    // Another program may own one of these. The key itself still works then.
+    this.extras = withExtras(accelerator).filter((extra) => {
+      try {
+        return globalShortcut.register(extra, this.onPress);
+      } catch {
+        return false;
+      }
+    });
+    return true;
   }
 
   disarm() {
-    if (this.armed) globalShortcut.unregister(this.armed);
+    for (const key of [this.armed, ...this.extras]) if (key) globalShortcut.unregister(key);
     this.armed = null;
+    this.extras = [];
   }
 }
 

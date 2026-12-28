@@ -40,11 +40,16 @@ Changing from viewing to controlling asks twice again.
 bar does the same. You can change the keys in Settings. If the connection drops,
 sharing ends by itself.
 
+On some keyboards, German for example, Ctrl+Alt+Q is also how you type @. If
+that's you, pick a different stop key in Settings.
+
 ## Good to know
 
+- **While they have control, your friend can do anything you can do** on that PC.
+  Only pair with someone you trust, and watch the screen.
 - **Everything on the screen is visible** to your friend while you share,
-  including messages and notifications. If you have several screens, only the main
-  one is shared.
+  including messages and notifications. If you have several screens, you pick the
+  one to share when you press Allow.
 - **Installers and other administrator programs:** Windows blocks your friend's
   clicks on these. Click them yourself, or use **Settings > Restart as
   administrator** first. The Windows "Do you want to allow this app?" screen
