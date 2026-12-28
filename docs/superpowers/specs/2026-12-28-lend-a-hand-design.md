@@ -1,6 +1,8 @@
 # Lend a Hand: design
 
-Status: approved in conversation on 2026-12-28 ("Build this design").
+Status: approved in conversation on 2026-12-28 ("Build this design"), then
+changed the same day: **no third-party server of any kind**, free or paid. The
+connection runs only between the two PCs.
 
 ## Why
 
@@ -18,12 +20,15 @@ people who are usually on a Discord call.
 - A quick termination key.
 - Secure and smooth.
 - Aimed at Windows work: settings, installs, launchers, Discord, mods.
+- No third-party server. That rules out rented servers, free public brokers, and
+  public address-lookup (STUN) and relay (TURN) services.
 
 ## How it behaves (as approved)
 
-- **Pairing.** One person sends a one-time code over Discord. After that each
-  sees the other as online whenever both apps are open. No accounts, and
-  nothing to host or pay for.
+- **Pairing.** One person sends a one-time code over Discord. It carries the
+  connection details. After that each sees the other as online whenever both
+  apps are open. Home internet addresses can change, so now and then they may
+  need to swap a fresh code. No accounts, and nothing to host or pay for.
 - **Requesting.** Click View or Control. The other person gets a popup naming
   who is asking and what they will be able to do: Deny / Allow, then
   "Are you sure? Check that Sam sees: 4827" with Cancel / Start sharing.
@@ -33,8 +38,10 @@ people who are usually on a Discord call.
   connection also ends the session.
 - **Security.** Screen and input are encrypted and go directly between the PCs.
   Only a paired friend can send a request. No unattended access.
-- **Limits.** The friend clicks Windows admin prompts. Some home networks block
-  direct connections, and the app says so when that happens.
+- **Limits.** The friend clicks Windows admin prompts. If a router blocks the
+  direct connection, one of them may have to change a setting on it, and the app
+  says exactly which one. If both internet providers share one public address
+  between many homes and neither offers IPv6, there is no direct route.
 
 ## Not in version one
 
@@ -62,15 +69,24 @@ video through a server, macOS or Linux releases.
 
 ## Calls made by the builder
 
-- **Finding each other.** Free public MQTT brokers run by three different
-  organisations, used together so one outage does not matter. They only see
-  random-looking topic names and encrypted messages. They never carry video or
-  input.
-- **Pairing code.** 120 random bits, works once, expires after 10 minutes. The
-  two apps use it to swap long-term public keys. Later traffic is encrypted
-  with a key made from those, so an old code is useless.
-- **Replay protection** uses per-run random ids, not clocks, so a wrong PC clock
-  does not break it.
+- **Finding each other.** Each app listens on one UDP port, 47800. It learns its
+  own public address from the home router (UPnP), from its IPv6 address, from
+  the friend's app ("you look like this from here"), or from a box the person
+  can fill in. Both apps keep trying every address they know for the other.
+  Only one of the two PCs needs to be reachable. If one address changes, the PC
+  that moved calls the one that did not, and they swap new addresses.
+- **One path for everything.** Video and input travel through that same port. So
+  if the friend shows as online, sharing works too, and there is only ever one
+  port to open.
+- **Pairing code.** Holds the sender's public key, 128 random bits and their
+  addresses. The random part works once and expires after 10 minutes. Later
+  traffic uses keys made from both long-term keys plus fresh per-connection
+  keys, so an old code or an old recording is useless.
+- **Replay protection** uses per-connection random ids, not clocks, so a wrong PC
+  clock does not break it.
+- **One friend at a time.** Pairing with someone else means unpairing first.
+- **Installer.** Installs for the whole PC (one admin prompt), so it can add its
+  own Windows Firewall rule and so other programs cannot tamper with it.
 - **Who enforces consent.** The main process on the shared PC. It alone holds
   the session state and it alone can inject input.
 - **While someone controls a PC**, that PC's app refuses pairing, settings and
