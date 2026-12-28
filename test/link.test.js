@@ -249,3 +249,23 @@ test('if the usual port is taken, another one is used', async () => {
   assert.notEqual(a.port, b.port);
   assert.ok(b.port > 0);
 });
+
+test('a fresh code from the same friend adds addresses without breaking the link', async () => {
+  const [a, b] = await online();
+  a.on('down', () => assert.fail('link went down'));
+  a.learn({ addrs: ['203.0.113.9:47800'], joinSecret: Buffer.alloc(16, 1) });
+  await wait(150);
+  assert.ok(a.online && b.online);
+  assert.ok(a.friend.addrs.includes('203.0.113.9:47800'));
+  assert.ok(a.friend.addrs.includes(addr(b)));
+});
+
+test('a fresh code from the same friend brings back a link that had lost its address', async () => {
+  const a = await make('Ann'), b = await make('Bo');
+  a.setFriend({ ...saved(b), addrs: ['127.0.0.1:9'] });
+  b.setFriend({ ...saved(a), addrs: ['127.0.0.1:9'] });
+  await wait(150);
+  assert.equal(a.online, false);
+  b.learn({ addrs: [addr(a)], joinSecret: a.openInvite().secret });
+  await both('up', a, b);
+});

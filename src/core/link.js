@@ -133,6 +133,15 @@ class Link extends EventEmitter {
     this.nextHello = 0;
   }
 
+  // The same friend sent a fresh code: try the new addresses, keep the rest.
+  learn({ addrs, joinSecret }) {
+    this.friend.addrs = unique([...addrs.filter(parseAddr), ...this.friend.addrs]).slice(0, MAX_ADDRS);
+    if (this.link) return;
+    this.friend.joinSecret = joinSecret;
+    this.eagerUntil = this.now() + EAGER_MS;
+    this.nextHello = 0;
+  }
+
   openInvite() {
     this.invite = { secret: randomBytes(16), expires: this.now() + INVITE_MS, usedBy: null };
     return { secret: this.invite.secret, expires: this.invite.expires };
