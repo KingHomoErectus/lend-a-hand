@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob: mediastream:">
+<title>Lend a Hand</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header>
+  <h1>Lend a Hand</h1>
+  <label class="me">You appear as <input id="name" maxlength="40" spellcheck="false"></label>
+</header>
+<main>
+  <p id="notice" role="status" hidden></p>
+
+  <section id="pair" hidden>
+    <h2>Connect with a friend</h2>
+    <p>One of you sends a code, the other pastes it. You'll rarely need to do it again.</p>
+    <div class="step">
+      <button id="copy" class="main">Copy my code</button>
+      <p class="hint">Send it to them on Discord. It works once, for 10 minutes. Keep this window open.</p>
+    </div>
+    <form id="paste" class="step">
+      <label for="code">Or paste the code they sent you</label>
+      <div class="row"><input id="code" autocomplete="off" spellcheck="false" placeholder="LEND…"><button>Connect</button></div>
+    </form>
+  </section>
+
+  <section id="friend" hidden>
+    <h2 id="friend-name"></h2>
+    <p id="status"></p>
+    <div id="ask" class="pick">
+      <button id="view"><strong>View</strong><span>See their screen</span></button>
+      <button id="control"><strong>Control</strong><span>Use their mouse and keyboard</span></button>
+    </div>
+    <div id="busy" class="busy" hidden>
+      <p id="busy-text"></p>
+      <p id="busy-number" class="number" hidden></p>
+      <p id="busy-hint" class="hint"></p>
+      <button id="stop"></button>
+    </div>
+  </section>
+
+  <details id="trouble">
+    <summary>Not connecting?</summary>
+    <p id="router"></p>
+    <ol>
+      <li>Make sure you both have the app open.</li>
+      <li>Swap fresh codes, both ways. <button id="copy2" class="link">Copy my code</button>
+        <form id="paste2" class="row"><input id="code2" autocomplete="off" spellcheck="false" placeholder="Paste theirs" aria-label="Paste their code"><button>Connect</button></form></li>
+      <li>Still nothing? Search the web for “what is my IP” and put the answer here, then swap codes again.
+        <form id="address-form" class="row"><input id="address" autocomplete="off" placeholder="81.2.69.142" aria-label="Your internet address"><button>Save</button></form></li>
+      <li>Last resort: in your router's settings, turn on UPnP, or forward <b>UDP port <span id="port"></span></b> to <b id="local-ip"></b>. Only one of you has to do this. <button id="recheck" class="link">Check my router again</button></li>
+    </ol>
+  </details>
+
+  <details id="settings">
+    <summary>Settings</summary>
+    <div class="setting">
+      <div><b>Stop key</b><p class="hint">Ends everything at once, whatever is on screen.</p></div>
+      <button id="kill-key"></button>
+    </div>
+    <div class="setting" id="admin" hidden>
+      <div><b>Help with installers</b><p class="hint">Windows ignores your friend's clicks on programs that run as administrator. Restart this app as administrator to allow them.</p></div>
+      <button id="restart">Restart as administrator</button>
+    </div>
+    <div class="setting" id="unpair-row">
+      <div><b>Unpair</b><p class="hint">They won't be able to ask any more until you swap codes again.</p></div>
+      <button id="unpair">Unpair</button>
+    </div>
+  </details>
+</main>
+<script src="home.js"></script>
+</body>
+</html>

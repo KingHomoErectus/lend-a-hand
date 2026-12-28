@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob: mediastream:">
+<title>Lend a Hand</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="viewer">
+<nav>
+  <span id="who"></span>
+  <button id="control" tabindex="-1">Ask to control</button>
+  <span id="keys" hidden>
+    <button data-keys="MetaLeft" tabindex="-1">Start menu</button>
+    <button data-keys="MetaLeft Tab" tabindex="-1">Switch window</button>
+    <button data-keys="ControlLeft ShiftLeft Escape" tabindex="-1">Task Manager</button>
+  </span>
+  <span id="note" role="status"></span>
+  <button id="full" tabindex="-1">Full screen</button>
+  <button id="stop" class="stop" tabindex="-1">Stop</button>
+</nav>
+<div id="stage"><video id="video" autoplay muted playsinline></video><p id="wait">Waiting for the picture…</p></div>
+<script src="rtc.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

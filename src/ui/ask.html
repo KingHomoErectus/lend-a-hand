@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob: mediastream:">
+<title>Lend a Hand</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="ask">
+<div class="drag"></div>
+<h1 id="title"></h1>
+<p id="what"></p>
+<div id="check" hidden>
+  <p>Ask them to read you their number. It must be:</p>
+  <p id="number" class="number"></p>
+</div>
+<label id="screens" hidden>Screen to share <select id="screen"></select></label>
+<p id="problem" class="problem" hidden></p>
+<div class="answers">
+  <button id="no"></button>
+  <button id="yes" class="main" disabled></button>
+</div>
+<p id="key" class="hint"></p>
+<script src="ask.js"></script>
+</body>
+</html>
