@@ -1,0 +1,1 @@
+installer/Lend-a-Hand-Setup.exe filter=lfs diff=lfs merge=lfs -text

@@ -8,7 +8,8 @@ and nothing to pay for.
 
 ## Install (both of you)
 
-1. Run `Lend-a-Hand-Setup.exe` and say yes when Windows asks for permission.
+1. Run `Lend-a-Hand-Setup.exe` (it's in the `installer` folder) and say yes when
+   Windows asks for permission.
 2. Windows may first show a blue "Windows protected your PC" box, because the
    app isn't signed with a paid certificate. Choose **More info**, then
    **Run anyway**. Only do this with a copy that came from one of you.
