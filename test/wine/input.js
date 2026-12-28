@@ -2,6 +2,7 @@
 // Runs on Windows (or Wine): does the real cursor and keyboard follow orders?
 // Moves the mouse and presses keys, so do not run it while using the PC.
 const assert = require('node:assert/strict');
+if (process.env.WINELOADER) require('./pad'); // see there
 const koffi = require('koffi');
 const input = require('../../src/main/windows-input');
 const { InputGate, KEYS } = require('../../src/core/input');
@@ -29,6 +30,23 @@ for (let i = 0; i < 300; i++) {
 }
 assert.equal(missed, 0, `${missed} of 300 moves missed the pixel`);
 console.log('ok 300 moves land on the exact pixel');
+
+// Windows' own keyboard map agrees with our table.
+const MapVirtualKeyW = user32.func('uint32_t __stdcall MapVirtualKeyW(uint32_t code, uint32_t kind)');
+const want = { KeyA: 0x41, KeyZ: 0x5a, KeyQ: 0x51, Digit1: 0x31, Digit0: 0x30, Enter: 0x0d, Escape: 0x1b, Space: 0x20, Tab: 0x09,
+  Backspace: 0x08, ShiftLeft: 0xa0, ShiftRight: 0xa1, ControlLeft: 0xa2, ControlRight: 0xa3, AltLeft: 0xa4, AltRight: 0xa5,
+  MetaLeft: 0x5b, MetaRight: 0x5c, ContextMenu: 0x5d, ArrowUp: 0x26, ArrowDown: 0x28, ArrowLeft: 0x25, ArrowRight: 0x27,
+  Home: 0x24, End: 0x23, PageUp: 0x21, PageDown: 0x22, Insert: 0x2d, Delete: 0x2e, F1: 0x70, F10: 0x79, F11: 0x7a, F12: 0x7b,
+  Minus: 0xbd, Equal: 0xbb, BracketLeft: 0xdb, BracketRight: 0xdd, Backslash: 0xdc, Semicolon: 0xba, Quote: 0xde, Backquote: 0xc0,
+  Comma: 0xbc, Period: 0xbe, Slash: 0xbf, CapsLock: 0x14, NumpadDivide: 0x6f, NumpadMultiply: 0x6a, NumpadSubtract: 0x6d, NumpadAdd: 0x6b, NumpadEnter: 0x0d };
+// Wine's own map is incomplete for these four, so they can only be checked on Windows.
+if (process.env.WINELOADER) for (const k of ['ControlRight', 'AltRight', 'NumpadDivide', 'NumpadMultiply']) delete want[k];
+const wrong = Object.entries(want).filter(([name, vk]) => {
+  const { scan, ext } = KEYS.get(name);
+  return MapVirtualKeyW(scan | (ext ? 0xe000 : 0), 3) !== vk;
+});
+assert.deepEqual(wrong, [], 'keys that Windows disagrees about');
+console.log(`ok ${Object.keys(want).length} keys are where Windows says they are`);
 
 let on = true;
 const gate = new InputGate({ backend: input, area: () => ({ x: 0, y: 0, width: w, height: h }), allowed: () => on });

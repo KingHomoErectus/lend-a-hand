@@ -1,0 +1,28 @@
+appId: app.lend-a-hand
+productName: Lend a Hand
+copyright: Lend a Hand
+directories:
+  app: dist/app # put together by scripts/build-win.sh
+  output: dist
+  buildResources: build
+npmRebuild: false
+asarUnpack: ['**/*.node']
+electronLanguages: [en-US]
+publish: null
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: true
+  perMachine: true # Program Files, so other programs cannot tamper with it
+  include: build/installer.nsh
+  deleteAppDataOnUninstall: true
+  artifactName: Lend-a-Hand-Setup.exe
+# Switches off ways of turning the finished app into something else.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true

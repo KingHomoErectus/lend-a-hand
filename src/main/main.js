@@ -23,6 +23,7 @@ app.commandLine.appendSwitch('allow-loopback-in-peer-connection');
 app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND');
 app.commandLine.appendSwitch('disable-component-update');
 app.commandLine.appendSwitch('disable-background-networking');
+app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns'); // no shouting on the home network
 
 let store, link, door, relay;
 let routerState = { status: 'checking' };
@@ -111,9 +112,19 @@ session.on('signal', (data) => {
   else if (typeof data?.sdp === 'string') tell(session.role === 'host' ? 'bar' : 'viewer', { type: 'sdp', sdp: data.sdp });
 });
 
+// A window that is still opening cannot hear anything yet, so its messages wait.
 function tell(kind, message) {
   const win = wins[kind];
-  if (win && !win.isDestroyed()) win.webContents.send('tell', message);
+  if (!win || win.isDestroyed()) return;
+  if (win.listening) win.webContents.send('tell', message);
+  else (win.waiting ||= []).push(message);
+}
+
+function startListening(kind) {
+  const win = wins[kind];
+  if (win.listening) return;
+  win.listening = true;
+  for (const message of win.waiting?.splice(0) || []) tell(kind, message);
 }
 
 // Tells the helper when the window in front is one Windows will not let them touch.
@@ -390,8 +401,10 @@ function showAsk() {
 const senderKind = (e) => Object.keys(wins).find((k) => wins[k].webContents === e.sender && e.senderFrame === e.sender.mainFrame);
 
 ipcMain.handle('act', (e, name, ...args) => {
-  const list = actions[senderKind(e)];
-  if (list && Object.hasOwn(list, name)) return list[name](...args);
+  const kind = senderKind(e), list = actions[kind];
+  if (!list || !Object.hasOwn(list, name)) return;
+  if (name === 'state') startListening(kind); // every page asks this once it can hear
+  return list[name](...args);
 });
 ipcMain.on('input', (e, event) => {
   if (senderKind(e) === 'bar') gate.handle(event);

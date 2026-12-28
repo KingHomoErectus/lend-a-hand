@@ -9,12 +9,15 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test --test-timeout=30000 test/*.test.js"
+    "test": "node --test --test-timeout=30000 test/*.test.js",
+    "test:e2e": "node --test --test-timeout=30000 test/e2e/*.test.js",
+    "build:win": "bash scripts/build-win.sh"
   },
   "dependencies": {
     "koffi": "^3.5.1"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   }
 }
